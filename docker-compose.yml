@@ -1,5 +1,5 @@
 services:
-  api:
+  OrderService:
     build:
       context: .
       dockerfile: Dockerfile
@@ -11,9 +11,9 @@ services:
     depends_on:
       - mysql
 
-  mysql:
+  Order_db:
     image: mysql:latest
-    container_name: orderdb
+    container_name: Order_DB
     ports:
       - "3306:3306"
     environment:
