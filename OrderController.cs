@@ -1,9 +1,10 @@
 ﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 
 namespace WebApplication4
 {
     [ApiController]
-    [Route("order")]
+    [Route("api/orders")]
     public class OrderController : ControllerBase
     {
         OrdersContext ordersdb;
@@ -11,8 +12,8 @@ namespace WebApplication4
         {
             this.ordersdb = ordersdb;
         }
-        [HttpPost]
-        public IActionResult CreateOrder([FromBody]Order ordeR)
+        [HttpPost("create")]
+        public async Task<IActionResult> CreateOrder([FromBody]Order ordeR)
         {
 
             var order = new Order { amount      =ordeR.amount, 
@@ -20,15 +21,33 @@ namespace WebApplication4
                                     price       =ordeR.price,productId=15, 
                                     emailClient =ordeR.emailClient};
 
-            ordersdb.orders.Add(order);
-            ordersdb.SaveChanges();
+            await ordersdb.orders.AddAsync(order);
+            await ordersdb.SaveChangesAsync();
             return Ok(ordersdb);
         }
-        [HttpGet]
-        public IActionResult GetOrderById([FromQuery]int orderId)
+        [HttpGet("{Id:long}")]
+        public async Task<ActionResult<Order>> GetOrderById(long Id)
         {
-            var order = ordersdb.orders.FirstOrDefault(x => x.Id == orderId);
-            return Ok(order);
+            var order = await ordersdb.orders.FindAsync(Id);
+            if (order == null)
+            {
+                return NotFound();
+            }
+            return order;
+        }
+        [HttpDelete("{Id:long}")]
+        public async Task<IActionResult> DeleteTodoItem(long Id)
+        {
+            var todoItem = await ordersdb.orders.FindAsync(Id);
+            if (todoItem == null)
+            {
+                return NotFound();
+            }
+
+            ordersdb.orders.Remove(todoItem);
+            await ordersdb.SaveChangesAsync();
+
+            return NoContent();
         }
     }
 }

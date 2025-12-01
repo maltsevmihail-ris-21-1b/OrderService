@@ -12,9 +12,10 @@ namespace WebApplication4
             var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
 
             builder.Services.AddControllers();
-            builder.Services.AddDbContext<OrdersContext>(options => options.UseMySql(connectionString, 
+            builder.Services.AddDbContext<OrdersContext>(options => options.UseMySql(connectionString,
                                                                                     new MySqlServerVersion(new Version(8, 0, 40)),
-                                                                                    mysqlOptions => mysqlOptions.EnableRetryOnFailure()));
+                                                                                    mysqlOptions => mysqlOptions.EnableRetryOnFailure()
+                                                                                    ));
 
             var app = builder.Build();
 
