@@ -1,4 +1,5 @@
-﻿using MediatR;
+﻿using FluentValidation;
+using MediatR;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -17,14 +18,18 @@ namespace OrderService.WebApi
         }
     }
 
-    public sealed record class CreateOrderCommand(Order ord) : IRequest;
-    public class CreateOrderHandler(OrdersContext dbContext) : IRequestHandler<CreateOrderCommand>
+    public sealed record class CreateOrderCommand(Order ord) : IRequest<Object>;
+    public class CreateOrderHandler(OrdersContext dbContext, IValidator<Order> validator) : IRequestHandler<CreateOrderCommand, Object>
     {
-        public async Task Handle(CreateOrderCommand request, CancellationToken ct)
+        public async Task<Object> Handle(CreateOrderCommand request, CancellationToken ct)
         {
+            var validationResult = await validator.ValidateAsync(request.ord, ct);
+            if (!validationResult.IsValid)
+                return validationResult.ToString();
             var entity = request.ord;
             await dbContext.orders.AddAsync(entity, ct);
             await dbContext.SaveChangesAsync(ct);
+            return entity;
         }
     }
 

@@ -1,5 +1,7 @@
+using FluentValidation;
 using Microsoft.EntityFrameworkCore;
 using OrderService.DataAccess;
+using OrderService.WebApi;
 
 namespace OrderService
 {
@@ -18,6 +20,7 @@ namespace OrderService
                                                                                     mysqlOptions => mysqlOptions.EnableRetryOnFailure()
                                                                                     ));
             builder.Services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(typeof(Program).Assembly));
+            builder.Services.AddScoped<IValidator<Order>, OrderValidator>();
 
             var app = builder.Build();
 
