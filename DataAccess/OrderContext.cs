@@ -1,6 +1,7 @@
 ﻿using Microsoft.EntityFrameworkCore;
+using OrderService.WebApi;
 
-namespace WebApplication4
+namespace OrderService.DataAccess
 {
     public class OrdersContext : DbContext
     {

@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
+using OrderService.DataAccess;
 
-namespace WebApplication4
+namespace OrderService
 {
 
     public class Program
@@ -16,6 +17,7 @@ namespace WebApplication4
                                                                                     new MySqlServerVersion(new Version(8, 0, 40)),
                                                                                     mysqlOptions => mysqlOptions.EnableRetryOnFailure()
                                                                                     ));
+            builder.Services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(typeof(Program).Assembly));
 
             var app = builder.Build();
 
