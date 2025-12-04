@@ -10,12 +10,14 @@ namespace OrderService.WebApi
     public class OrderController(IMediator mediator) : ControllerBase
     {
         [HttpPost("create")]
-        public async Task<ActionResult<Order>> CreateOrder([FromBody]Order ordeR)
+        public async Task<ActionResult<string>> CreateOrder([FromBody]Order ordeR)
         {
             var res = await mediator.Send(new CreateOrderCommand(ordeR));
             if (res is string) return BadRequest(res);
             return Ok(((Order)res).Id);
         }
+
+
         [HttpGet("{Id:long}")]
         public async Task<ActionResult<Order>> GetOrderById(long Id)
         {
@@ -26,6 +28,8 @@ namespace OrderService.WebApi
             }
             return Ok((Order)res);
         }
+
+
         [HttpDelete("{Id:long}")]
         public async Task<ActionResult<string>> DeleteTodoItem(long Id)
         {
@@ -34,4 +38,5 @@ namespace OrderService.WebApi
             return BadRequest(res);
         }
     }
+
 }

@@ -2,6 +2,7 @@ using FluentValidation;
 using Microsoft.EntityFrameworkCore;
 using OrderService.DataAccess;
 using OrderService.WebApi;
+using Refit;
 
 namespace OrderService
 {
@@ -21,6 +22,7 @@ namespace OrderService
                                                                                     ));
             builder.Services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(typeof(Program).Assembly));
             builder.Services.AddScoped<IValidator<Order>, OrderValidator>();
+            builder.Services.AddRefitClient<IPaymentApiClient>().ConfigureHttpClient(c => c.BaseAddress = new Uri("http://localhost:5070/"));
 
             var app = builder.Build();
 
