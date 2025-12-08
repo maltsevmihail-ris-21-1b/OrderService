@@ -20,7 +20,7 @@ namespace OrderService.WebApi
     }
 
     public sealed record class CreateOrderCommand(Order ord) : IRequest<Object>;
-    public class CreateOrderHandler(OrdersContext _dbContext, IValidator<Order> _validator, IPaymentApiClient _refitClient) : IRequestHandler<CreateOrderCommand, Object>
+    public class CreateOrderHandler(OrdersContext _dbContext, IValidator<Order> _validator, IPaymentApiClient _refitClient, ProducerService _producer) : IRequestHandler<CreateOrderCommand, Object>
     {
         public async Task<Object> Handle(CreateOrderCommand request, CancellationToken ct)
         {
@@ -35,13 +35,15 @@ namespace OrderService.WebApi
             await _dbContext.SaveChangesAsync(ct);
 
             await _refitClient.CreateUser(new CreatePaymentRequest { OrderId = entity.Id, Price = entity.price } );
-            
+
+            await _producer.ProduceAsync($"New order has been created!", ct);
+
             return entity;
         }
     }
 
     public sealed record class DeleteOrderByIdCommand(long Id) : IRequest<ActionResult<string>>;
-    public class DeleteOrderByIdHandler(OrdersContext _dbContext) : IRequestHandler<DeleteOrderByIdCommand, ActionResult<string>>
+    public class DeleteOrderByIdHandler(OrdersContext _dbContext, ProducerService _producer) : IRequestHandler<DeleteOrderByIdCommand, ActionResult<string>>
     {
         public async Task<ActionResult<string>> Handle(DeleteOrderByIdCommand request, CancellationToken ct)
         {
@@ -52,6 +54,7 @@ namespace OrderService.WebApi
 
             _dbContext.Remove(entity);
             await _dbContext.SaveChangesAsync(ct);
+            await _producer.ProduceAsync("Your Order has been deleted!",ct);
             return "Ok";
         }
     }
